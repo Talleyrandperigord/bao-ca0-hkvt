@@ -30,7 +30,7 @@ So với ý tưởng của nhóm: dự án `deep-zoom-heatmap` dùng máy tự p
 
 - Mars Trek WMTS (bản đồ Sao Hỏa): https://api.nasa.gov/mars-wmts/catalog
 - NASA Moon Trek: https://trek.nasa.gov/moon/
-- NASA Image and Video Library: https://images.nasa.gov/
+- NASA Image and Video Library: xem mục 6
 - Ảnh Cahokia Panorama (Spirit, 22.348 × 4.487 px): https://images.nasa.gov/details/PIA06917
 
 ## 4. Công cụ mã nguồn mở của NASA (chỉ tham khảo, rất nặng nên không chép)
@@ -46,3 +46,15 @@ So với ý tưởng của nhóm: dự án `deep-zoom-heatmap` dùng máy tự p
 - Spirit "McMurdo": https://photojournal.jpl.nasa.gov/catalog/PIA01907
 - Spirit Columbia Hills (26.244 × 6.500 px): https://photojournal.jpl.nasa.gov/catalog/PIA06960
 - Perseverance Mastcam-Z – 51 panorama 360° trong 1.775 sol đầu; ví dụ "Van Zyl": https://photojournal.jpl.nasa.gov/catalog/PIA24663
+
+## 6. Web lưu trữ ảnh
+
+Dùng làm kho ảnh cho tính năng "gửi ảnh lên → tìm đúng vị trí trên Aladin Lite" (bổ sung ngày 05/12/2026).
+
+| Web | Link | Nội dung | Có tọa độ để nhập Aladin? | Truy cập tự động |
+|---|---|---|---|---|
+| AstroPix (IPAC/Caltech) | https://astropix.ipac.caltech.edu/ | Gom ảnh công khai của nhiều đài quan sát (NASA, ESA, NOIRLab, Chandra…) theo chuẩn AVM | **Có**: RA/Dec, trường nhìn (FoV), góc xoay, chòm sao; có nút "View in WorldWide Telescope" | Tìm qua URL theo tên (`/search?q=m81`) hoặc tọa độ (`/search?ra=…&dec=…&radius=…`); có feed ảnh cho nhà phát triển: https://www.astropix.org/page/5 |
+| ESA/Hubble | https://esahubble.org/images/ | Ảnh Hubble chất lượng cao, ảnh gốc gắn metadata AVM | **Có** (mục Coordinates trên trang ảnh và trong AVM của file gốc) | Đọc AVM trong file bằng thư viện Python `pyavm` |
+| NASA Image and Video Library | https://images.nasa.gov/ | Thư viện chính thức của NASA, gom hơn 60 bộ sưu tập, trên 140.000 ảnh/video/âm thanh (số liệu lúc ra mắt 2017) | **Không**: chỉ có tên thiên thể trong tiêu đề/từ khóa → Aladin tự tra tọa độ từ tên (`gotoObject`) | API miễn phí: https://images-api.nasa.gov/search?q=… (tài liệu: https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf) |
+
+Ví dụ đã thử: ảnh *Betta Fish Nebula* (noirlab2629b) trên AstroPix ghi RA = 12h 07m 54.0s, Dec = −51° 52′ 18.1″, FoV 40,6′ × 22,9′, hướng Bắc xoay 179,8° → nhập `12 07 54.0 -51 52 18.1` vào Aladin Lite là tới đúng vùng (ảnh trong Aladin bị ngược 180° so với ảnh gốc).

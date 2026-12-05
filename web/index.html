@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embiggen Your Eyes — Kính nhìn đa bước sóng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <strong>Embiggen Your Eyes</strong>
+    <span>Một vùng trời · nhiều bước sóng · ảnh từ NASA và đối tác</span>
+  </div>
+  <form id="fGoto" class="goto" autocomplete="off">
+    <input id="qGoto" type="text" placeholder="Tên (M1, NGC 3324…) hoặc tọa độ (12 07 54 -51 52 18)" aria-label="Tên hoặc tọa độ">
+    <button type="submit">Bay tới</button>
+  </form>
+</header>
+
+<main class="app">
+  <aside class="side">
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="kho" role="tab">Kho ảnh</button>
+      <button class="tab" data-tab="nasa" role="tab">NASA ID</button>
+      <button class="tab" data-tab="tai" role="tab">Tải ảnh lên</button>
+      <button class="tab" data-tab="dau" role="tab">Đánh dấu</button>
+    </nav>
+
+    <!-- Kho ảnh nạp sẵn từ 3 nguồn -->
+    <section class="pane on" id="pane-kho">
+      <div class="chips" id="srcChips">
+        <button class="chip on" data-src="all">Tất cả</button>
+        <button class="chip" data-src="astropix">AstroPix</button>
+        <button class="chip" data-src="esahubble">ESA/Hubble</button>
+        <button class="chip" data-src="nasa">NASA Images</button>
+      </div>
+      <p class="note">Bấm một ảnh để bay tới đúng vùng trời và phóng vừa khung ảnh. Dữ liệu: <code>web/data/kho-anh.js</code>.</p>
+      <div id="list" class="list"></div>
+    </section>
+
+    <!-- Tra NASA ID / từ khóa -->
+    <section class="pane" id="pane-nasa">
+      <form id="fNasa" class="row" autocomplete="off">
+        <input id="qNasa" type="text" placeholder="NASA ID (carina_nebula) hoặc từ khóa (crab nebula)">
+        <button type="submit">Tra</button>
+      </form>
+      <p class="note">Gọi API <code>images-api.nasa.gov</code>. Trang tìm tên thiên thể trong tiêu đề và từ khóa rồi để Aladin tự tra tọa độ. Ảnh không ghi tên (ví dụ ảnh chụp từ ISS) sẽ được báo rõ.</p>
+      <div id="nasaOut" class="list"></div>
+    </section>
+
+    <!-- Tải ảnh lên -->
+    <section class="pane" id="pane-tai">
+      <label class="drop" id="drop">
+        <input id="file" type="file" accept=".jpg,.jpeg,.png,.tif,.tiff,.fits,.fit">
+        <b>Chọn hoặc kéo thả ảnh vào đây</b>
+        <span>JPG/PNG/TIFF gốc có metadata AVM (ESA/Hubble, ESA/Webb, AstroPix…) hoặc FITS có WCS (file <code>new-image.fits</code> của Astrometry.net)</span>
+      </label>
+      <div id="upOut"></div>
+      <p class="note">Không có metadata? Giải vị trí bằng <a href="https://nova.astrometry.net/upload" target="_blank" rel="noopener">Astrometry.net</a>, tải file <code>new-image.fits</code> về rồi đưa vào đây.</p>
+    </section>
+
+    <!-- Đánh dấu "Có gì lạ ở đây?" -->
+    <section class="pane" id="pane-dau">
+      <form id="fMark" class="row" autocomplete="off">
+        <input id="qMark" type="text" placeholder="Ghi chú cho điểm ở tâm khung nhìn">
+        <button type="submit">Đánh dấu</button>
+      </form>
+      <p class="note">"Có gì lạ ở đây?" Di chuyển tâm (dấu +) tới chỗ bạn thấy lạ rồi ghi chú. Dấu lưu trong trình duyệt này.</p>
+      <div id="marks" class="list"></div>
+      <button id="copyMarks" class="ghost" type="button">Sao chép danh sách (CSV)</button>
+    </section>
+  </aside>
+
+  <section class="viewer">
+    <div class="bands" id="bands"></div>
+    <div id="aladin" class="aladin"><p class="loading">Đang tải Aladin Lite…</p></div>
+    <div class="dock">
+      <div class="dock-row">
+        <label for="cmp">So sánh với</label>
+        <select id="cmp"><option value="">— không —</option></select>
+        <label for="op" class="sr">Độ trong suốt</label>
+        <input id="op" type="range" min="0" max="100" value="50" disabled>
+        <span id="opv" class="mono">50%</span>
+      </div>
+      <div class="dock-row">
+        <span class="mono" id="pos">RA — · Dec — · FoV —</span>
+        <button id="share" class="ghost" type="button">Sao chép link vị trí</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer class="foot">
+  Đề "Embiggen Your Eyes!" (NASA Space Apps) · Báo cáo giữa kì GTHKVT ·
+  Nguồn ảnh: <a href="https://www.astropix.org/" target="_blank" rel="noopener">AstroPix</a>,
+  <a href="https://esahubble.org/images/" target="_blank" rel="noopener">ESA/Hubble</a>,
+  <a href="https://images.nasa.gov/" target="_blank" rel="noopener">NASA Image and Video Library</a> ·
+  Bản đồ trời: <a href="https://aladin.cds.unistra.fr/AladinLite/" target="_blank" rel="noopener">Aladin Lite (CDS)</a>
+</footer>
+
+<script src="data/kho-anh.js"></script>
+<script src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js" charset="utf-8"></script>
+<script src="app.js"></script>
+</body>
+</html>
